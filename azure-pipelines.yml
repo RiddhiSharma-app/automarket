@@ -1,0 +1,59 @@
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pr:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  DATABASE_URL: postgresql://automarket:automarket@localhost:5432/automarket_test
+  TEST_DATABASE_URL: postgresql://automarket:automarket@localhost:5432/automarket_test
+  SECRET_KEY: ci-secret
+
+jobs:
+  - job: build_and_test
+    displayName: Build and test
+    steps:
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: "3.10"
+        displayName: Use Python 3.10
+
+      - script: |
+          docker run -d --name postgres \
+            -e POSTGRES_USER=automarket \
+            -e POSTGRES_PASSWORD=automarket \
+            -e POSTGRES_DB=automarket_test \
+            -p 5432:5432 postgres:14
+        displayName: Start Postgres
+
+      - script: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+        displayName: Install dependencies
+
+      - script: alembic upgrade head
+        displayName: Run migrations
+
+      - script: pytest -v --junitxml=test-results.xml --cov=app --cov-report=xml
+        displayName: Run tests
+
+      - task: PublishTestResults@2
+        condition: succeededOrFailed()
+        inputs:
+          testResultsFiles: "**/test-results.xml"
+          testRunTitle: "AutoMarket tests"
+
+      - task: PublishCodeCoverageResults@1
+        condition: succeededOrFailed()
+        inputs:
+          codeCoverageTool: Cobertura
+          summaryFileLocation: "$(System.DefaultWorkingDirectory)/coverage.xml"
+
+      - script: docker build -t automarket-api:$(Build.BuildId) .
+        displayName: Build Docker image
