@@ -53,7 +53,6 @@ def login_for_access_token(
     return {"access_token": create_access_token(user.id), "token_type": "bearer"}
 
 
-# used by the v1 mobile app, which posts JSON rather than form data
 @router.post("/login", response_model=Token, include_in_schema=False)
 def login_json(body: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == body.email.lower()).first()

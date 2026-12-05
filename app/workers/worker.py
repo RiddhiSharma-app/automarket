@@ -3,7 +3,7 @@ import logging
 from redis import Redis
 from rq import Connection, Queue, Worker
 
-import app.models  # noqa: F401
+import app.models
 from app.core.config import settings
 from app.workers.price_alerts import run_and_reschedule
 

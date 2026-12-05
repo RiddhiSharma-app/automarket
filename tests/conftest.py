@@ -5,12 +5,12 @@ os.environ["DATABASE_URL"] = os.environ.get(
 )
 os.environ.setdefault("CRM_URL", "http://127.0.0.1:9/api/leads")
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+import pytest  
+from fastapi.testclient import TestClient 
 
-from app.core.db import Base, SessionLocal, engine  # noqa: E402
-from app.main import app  # noqa: E402
-from tests.helpers import auth_headers, make_dealer, make_user  # noqa: E402
+from app.core.db import Base, SessionLocal, engine  
+from app.main import app  
+from tests.helpers import auth_headers, make_dealer, make_user  
 
 
 @pytest.fixture(scope="session", autouse=True)

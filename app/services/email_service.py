@@ -12,7 +12,6 @@ def _fmt_price(p):
 
 
 def send_email(to, subject, body):
-    # outbound email goes through the logger until the SES integration is done
     logger.info("EMAIL from=%s to=%s subject=%r", settings.EMAIL_FROM, to, subject)
     logger.debug(body)
     SENT_EMAILS.append({"to": to, "subject": subject})
